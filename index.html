@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Correleta</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --text: #f2f4f8;
+      --muted: #9aa3b2;
+      --accent: #ff5a36;
+      --border: #2a2f3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 2.2rem;
+      letter-spacing: -0.02em;
+    }
+    h1 span { color: var(--accent); }
+    .subtitle { margin: 0 0 24px; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.8rem; color: var(--muted); }
+    .field input, .field select {
+      width: 120px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f1115;
+      color: var(--text);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .field input:focus, .field select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+    .msg { min-height: 1.2em; color: #ffb4a3; font-size: 0.9rem; margin: -12px 0 12px; text-align: center; }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(420px, 90vw);
+      aspect-ratio: 1;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .pointer {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid var(--text);
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,.5));
+      z-index: 2;
+    }
+
+    button#spin {
+      margin-top: 24px;
+      padding: 14px 40px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      transition: transform .1s, opacity .2s;
+    }
+    button#spin:hover { transform: scale(1.04); }
+    button#spin:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .result {
+      margin-top: 20px;
+      text-align: center;
+      min-height: 80px;
+    }
+    .result .label { color: var(--muted); font-size: 0.9rem; }
+    .result .value {
+      font-size: 3rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    .result .value small { font-size: 1rem; color: var(--muted); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <h1>Corre<span>leta</span></h1>
+  <p class="subtitle">Gire a roleta e descubra o pace do treino</p>
+
+  <div class="controls">
+    <div class="field">
+      <label for="min">Pace mínimo (min/km)</label>
+      <input id="min" type="text" value="4:30" placeholder="mm:ss" inputmode="numeric" />
+    </div>
+    <div class="field">
+      <label for="max">Pace máximo (min/km)</label>
+      <input id="max" type="text" value="6:00" placeholder="mm:ss" inputmode="numeric" />
+    </div>
+    <div class="field">
+      <label for="step">Intervalo</label>
+      <select id="step">
+        <option value="5">5 s</option>
+        <option value="10">10 s</option>
+        <option value="15" selected>15 s</option>
+        <option value="30">30 s</option>
+        <option value="60">1 min</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="840" height="840"></canvas>
+  </div>
+
+  <button id="spin">GIRAR</button>
+
+  <div class="result" id="result"></div>
+
+  <script>
+    const MAX_SLICES = 40;
+    const COLORS = ["#ff5a36", "#ffb800", "#2ec4b6", "#3a86ff", "#8338ec", "#ff006e", "#06d6a0", "#fb5607"];
+
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const minInput = document.getElementById("min");
+    const maxInput = document.getElementById("max");
+    const stepInput = document.getElementById("step");
+    const spinBtn = document.getElementById("spin");
+    const msgEl = document.getElementById("msg");
+    const resultEl = document.getElementById("result");
+
+    let paces = [];
+    let rotation = 0; // radians
+    let spinning = false;
+
+    // "4:30" -> 270 seconds; also accepts "430" or "4.30"
+    function parsePace(str) {
+      const s = str.trim().replace(/[.,]/, ":");
+      let m, sec;
+      if (s.includes(":")) {
+        [m, sec] = s.split(":").map(Number);
+      } else if (/^\d{3,4}$/.test(s)) {
+        m = Number(s.slice(0, -2));
+        sec = Number(s.slice(-2));
+      } else if (/^\d{1,2}$/.test(s)) {
+        m = Number(s);
+        sec = 0;
+      } else {
+        return null;
+      }
+      if (!Number.isFinite(m) || !Number.isFinite(sec) || sec < 0 || sec >= 60 || m < 0) return null;
+      return m * 60 + sec;
+    }
+
+    function formatPace(total) {
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function buildPaces() {
+      const a = parsePace(minInput.value);
+      const b = parsePace(maxInput.value);
+      let step = Number(stepInput.value);
+      msgEl.textContent = "";
+
+      if (a === null || b === null) {
+        msgEl.textContent = "Use o formato mm:ss (ex: 5:15).";
+        return false;
+      }
+      const lo = Math.min(a, b);
+      const hi = Math.max(a, b);
+
+      let count = Math.floor((hi - lo) / step) + 1;
+      if (count > MAX_SLICES) {
+        // grow step until it fits
+        const steps = [5, 10, 15, 30, 60, 120];
+        step = steps.find(s => Math.floor((hi - lo) / s) + 1 <= MAX_SLICES) || 120;
+        count = Math.floor((hi - lo) / step) + 1;
+        msgEl.textContent = `Muitas opções — intervalo ajustado para ${step >= 60 ? step / 60 + " min" : step + " s"}.`;
+      }
+
+      paces = [];
+      for (let t = lo; t <= hi; t += step) paces.push(t);
+      if (paces[paces.length - 1] !== hi) paces.push(hi);
+      if (paces.length === 1) {
+        msgEl.textContent = "Mínimo e máximo iguais — só há uma opção.";
+      }
+      try {
+        localStorage.setItem("correleta", JSON.stringify({ min: minInput.value, max: maxInput.value, step: stepInput.value }));
+      } catch (_) {}
+      return true;
+    }
+
+    function draw() {
+      const size = canvas.width;
+      const cx = size / 2, cy = size / 2;
+      const r = size / 2 - 10;
+      ctx.clearRect(0, 0, size, size);
+
+      const n = paces.length || 1;
+      const arc = (Math.PI * 2) / n;
+
+      for (let i = 0; i < n; i++) {
+        // slice i centered at angle (rotation + i*arc), pointer at -PI/2 (top)
+        const start = rotation + i * arc - arc / 2 - Math.PI / 2;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        let color = COLORS[i % COLORS.length];
+        // avoid same color for first/last neighbor
+        if (i === n - 1 && n > 1 && n % COLORS.length === 1) color = COLORS[3];
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = "#0f1115";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        if (!paces.length) continue;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fff";
+        const fontSize = Math.max(18, Math.min(44, (r * arc) * 0.55));
+        ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
+        ctx.shadowColor = "rgba(0,0,0,.35)";
+        ctx.shadowBlur = 4;
+        ctx.fillText(formatPace(paces[i]), r - 24, 0);
+        ctx.restore();
+      }
+
+      // center hub
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.12, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f1115";
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#f2f4f8";
+      ctx.stroke();
+    }
+
+    function refresh() {
+      if (spinning) return;
+      if (buildPaces()) {
+        rotation = 0;
+        resultEl.innerHTML = "";
+        spinBtn.disabled = false;
+      } else {
+        paces = [];
+        spinBtn.disabled = true;
+      }
+      draw();
+    }
+
+    function spin() {
+      if (spinning || !paces.length) return;
+      spinning = true;
+      spinBtn.disabled = true;
+      resultEl.innerHTML = "";
+
+      const n = paces.length;
+      const arc = (Math.PI * 2) / n;
+      const winner = Math.floor(Math.random() * n);
+      // small random offset inside the slice so it doesn't always land dead center
+      const jitter = (Math.random() - 0.5) * arc * 0.7;
+      // slice "winner" is at top when rotation ≡ -winner*arc (mod 2π)
+      const current = ((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      let target = (-winner * arc + jitter) % (Math.PI * 2);
+      target = (target + Math.PI * 2) % (Math.PI * 2);
+      let delta = target - current;
+      if (delta < 0) delta += Math.PI * 2;
+      const turns = 5 + Math.floor(Math.random() * 3);
+      const startRot = rotation;
+      const endRot = rotation + delta + turns * Math.PI * 2;
+      const duration = 4500 + Math.random() * 1000;
+      const t0 = performance.now();
+
+      const easeOut = t => 1 - Math.pow(1 - t, 4);
+
+      function frame(now) {
+        const t = Math.min(1, (now - t0) / duration);
+        rotation = startRot + (endRot - startRot) * easeOut(t);
+        draw();
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          spinning = false;
+          spinBtn.disabled = false;
+          resultEl.innerHTML = `<div class="label">Pace sorteado</div><div class="value">${formatPace(paces[winner])} <small>min/km</small></div>`;
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // restore saved settings
+    try {
+      const saved = JSON.parse(localStorage.getItem("correleta"));
+      if (saved) {
+        minInput.value = saved.min;
+        maxInput.value = saved.max;
+        stepInput.value = saved.step;
+      }
+    } catch (_) {}
+
+    minInput.addEventListener("change", refresh);
+    maxInput.addEventListener("change", refresh);
+    stepInput.addEventListener("change", refresh);
+    [minInput, maxInput].forEach(el => el.addEventListener("keydown", e => { if (e.key === "Enter") el.blur(); }));
+    spinBtn.addEventListener("click", spin);
+
+    refresh();
+  </script>
+</body>
+</html>
