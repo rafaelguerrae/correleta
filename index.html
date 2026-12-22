@@ -2,170 +2,420 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f6f8" />
   <title>Correleta</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='%231650ff' stroke-width='16'/%3E%3Cg transform='translate(22.4 22.4) scale(2.4)' fill='none' stroke='%231650ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='14' cy='4.5' r='2.2' fill='%231650ff' stroke='none'/%3E%3Cpath d='M13 8 10.8 13.2M12.6 8.8 9.6 9.8 8.4 12.4M12.6 8.8 15.4 11 17.6 9.6M10.8 13.2 14 15.6 13.2 20.2M10.8 13.2 8.8 17 5.4 17.6'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --text: #f2f4f8;
-      --muted: #9aa3b2;
-      --accent: #ff5a36;
-      --border: #2a2f3a;
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --ink: #0b0d12;
+      --ink-2: #3c4250;
+      --muted: #6b7280;
+      --line: #e3e6eb;
+      --blue: #1650ff;
+      --blue-ink: #0d36c4;
+      --blue-tint: #e8eeff;
+      --radius: 18px;
+      --display: "Outfit", ui-rounded, system-ui, sans-serif;
+      --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(20px + env(safe-area-inset-top)) 20px 24px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      padding: 24px 16px 48px;
+      gap: 20px;
     }
-    h1 {
-      margin: 0 0 4px;
-      font-size: 2.2rem;
-      letter-spacing: -0.02em;
-    }
-    h1 span { color: var(--accent); }
-    .subtitle { margin: 0 0 24px; color: var(--muted); }
 
-    .controls {
+    /* ---------- Logo ---------- */
+    header { padding: 8px 0 4px; }
+    .logo {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(2.6rem, 12vw, 3.4rem);
+      line-height: 1;
+      letter-spacing: -0.045em;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-      background: var(--card);
-      border: 1px solid var(--border);
+      align-items: baseline;
+    }
+    .logo .corre { color: var(--blue); display: inline-flex; align-items: baseline; }
+    .logo .leta { color: var(--ink); }
+    .logo-o {
+      width: 0.555em;
+      height: 0.555em;
+      margin: 0 0.012em 0 0.02em;
+      transform: translateY(0.012em);
+      flex: none;
+    }
+    .tagline {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+
+    /* ---------- Cards ---------- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ---------- Pace steppers ---------- */
+    .range { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pace-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 8px;
+    }
+    .stepper {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      align-items: center;
+      height: 52px;
+      border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 24px;
+      background: var(--bg);
+      overflow: hidden;
     }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { font-size: 0.8rem; color: var(--muted); }
-    .field input, .field select {
-      width: 120px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0f1115;
-      color: var(--text);
-      font-size: 1rem;
+    .stepper:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-tint); }
+    .stepper button {
+      height: 100%;
+      border: 0;
+      background: transparent;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .stepper button:active { background: var(--line); }
+    .stepper input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
+      outline: none;
+      padding: 0;
     }
-    .field input:focus, .field select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .unit { display: block; margin-top: 6px; font-size: 0.75rem; color: var(--muted); text-align: center; }
 
-    .msg { min-height: 1.2em; color: #ffb4a3; font-size: 0.9rem; margin: -12px 0 12px; text-align: center; }
+    /* ---------- Interval chips ---------- */
+    .interval { margin-top: 18px; }
+    .interval-label { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .chips input { position: absolute; opacity: 0; pointer-events: none; }
+    .chips label {
+      display: grid;
+      place-items: center;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-2);
+      cursor: pointer;
+      user-select: none;
+      transition: background .15s, color .15s;
+    }
+    .chips input:checked + label { background: var(--ink); color: #fff; }
+    .chips input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
 
+    .msg {
+      margin: 12px 0 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--blue-ink);
+    }
+    .msg:empty { display: none; }
+
+    /* ---------- Wheel ---------- */
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 20px; padding-top: 4px; }
     .wheel-wrap {
       position: relative;
-      width: min(420px, 90vw);
+      width: min(100%, 400px);
       aspect-ratio: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
     canvas { width: 100%; height: 100%; display: block; }
     .pointer {
       position: absolute;
-      top: -6px;
+      top: -16px;
       left: 50%;
+      width: 30px;
+      height: 38px;
       transform: translateX(-50%);
-      width: 0; height: 0;
-      border-left: 16px solid transparent;
-      border-right: 16px solid transparent;
-      border-top: 30px solid var(--text);
-      filter: drop-shadow(0 2px 3px rgba(0,0,0,.5));
       z-index: 2;
+      filter: drop-shadow(0 3px 4px rgba(11, 13, 18, .25));
     }
+    .hub {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 22%;
+      height: 22%;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 5px solid var(--ink);
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      pointer-events: none;
+    }
+    .hub svg { width: 58%; height: 58%; }
 
-    button#spin {
-      margin-top: 24px;
-      padding: 14px 40px;
-      font-size: 1.1rem;
-      font-weight: 700;
+    .spin-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      width: calc(100% + 40px);
+      margin: -8px -20px 0;
+      padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      background: linear-gradient(to top, var(--bg) 72%, rgba(245, 246, 248, 0));
+    }
+    .spin {
+      width: 100%;
+      max-width: 400px;
+      height: 58px;
       border: 0;
-      border-radius: 999px;
-      background: var(--accent);
+      border-radius: 16px;
+      background: var(--blue);
       color: #fff;
-      cursor: pointer;
-      transition: transform .1s, opacity .2s;
-    }
-    button#spin:hover { transform: scale(1.04); }
-    button#spin:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-
-    .result {
-      margin-top: 20px;
-      text-align: center;
-      min-height: 80px;
-    }
-    .result .label { color: var(--muted); font-size: 0.9rem; }
-    .result .value {
-      font-size: 3rem;
+      font-family: var(--display);
+      font-size: 1.15rem;
       font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent);
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 8px 20px -8px rgba(22, 80, 255, .6);
+      transition: transform .12s, background .15s, opacity .15s;
     }
-    .result .value small { font-size: 1rem; color: var(--muted); font-weight: 500; }
-    .result .equiv { margin-top: 8px; color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+    .spin:hover { background: var(--blue-ink); }
+    .spin:active { transform: scale(.98); }
+    .spin:disabled { opacity: .45; cursor: default; transform: none; box-shadow: none; }
+
+    /* ---------- Result ---------- */
+    .result { display: none; }
+    .result.show { display: block; animation: rise .35s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .result-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .result-pace {
+      font-family: var(--display);
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--blue);
+    }
+    .result-pace small { font-family: var(--body); font-size: 1rem; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+    .equiv {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      margin-top: 18px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .equiv div { background: var(--surface); padding: 12px 14px; }
+    .equiv dt { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .equiv dd { margin: 2px 0 0; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    footer { text-align: center; font-size: 0.8rem; color: var(--muted); padding-top: 4px; }
+
+    @media (min-width: 720px) {
+      .app { padding-top: 48px; }
+    }
+    @media (min-width: 900px) {
+      .app {
+        max-width: 960px;
+        display: grid;
+        grid-template-columns: 1fr 420px;
+        grid-template-areas:
+          "header stage"
+          "range  stage"
+          "result spin"
+          "footer footer";
+        grid-template-rows: auto auto 1fr auto;
+        column-gap: 56px;
+        row-gap: 20px;
+        align-items: start;
+        padding-top: 72px;
+      }
+      header { grid-area: header; }
+      .app > section.card:not(.result) { grid-area: range; }
+      .stage { grid-area: stage; }
+      .spin-bar { grid-area: spin; position: static; width: 100%; margin: 0; padding: 0; background: none; }
+      .result { grid-area: result; }
+      footer { grid-area: footer; text-align: left; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .result.show { animation: none; }
+    }
   </style>
 </head>
 <body>
-  <h1>Corre<span>leta</span></h1>
-  <p class="subtitle">Gire a roleta e descubra o pace do treino</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="runner" viewBox="0 0 24 24">
+      <circle cx="14" cy="4.5" r="2.2" fill="currentColor" />
+      <path d="M13 8 10.8 13.2M12.6 8.8 9.6 9.8 8.4 12.4M12.6 8.8 15.4 11 17.6 9.6M10.8 13.2 14 15.6 13.2 20.2M10.8 13.2 8.8 17 5.4 17.6"
+        fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+  </svg>
 
-  <div class="controls">
-    <div class="field">
-      <label for="min">Pace mínimo (min/km)</label>
-      <input id="min" type="text" value="4:30" placeholder="mm:ss" inputmode="numeric" />
-    </div>
-    <div class="field">
-      <label for="max">Pace máximo (min/km)</label>
-      <input id="max" type="text" value="6:00" placeholder="mm:ss" inputmode="numeric" />
-    </div>
-    <div class="field">
-      <label for="step">Intervalo</label>
-      <select id="step">
-        <option value="5">5 s</option>
-        <option value="10">10 s</option>
-        <option value="15" selected>15 s</option>
-        <option value="30">30 s</option>
-        <option value="60">1 min</option>
-      </select>
-    </div>
-  </div>
+  <main class="app">
+    <header>
+      <h1 class="logo" aria-label="Correleta">
+        <span class="corre" aria-hidden="true">c<svg class="logo-o" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-width="16" />
+            <use href="#runner" x="21" y="21" width="58" height="58" />
+          </svg>rre</span><span class="leta" aria-hidden="true">leta</span>
+      </h1>
+      <p class="tagline">Gire a roleta e descubra o pace do treino.</p>
+    </header>
 
-  <div class="msg" id="msg"></div>
+    <section class="card" aria-labelledby="range-title">
+      <h2 class="card-title" id="range-title">Faixa de pace</h2>
+      <div class="range">
+        <div class="pace-field">
+          <label for="min">Mais rápido</label>
+          <div class="stepper">
+            <button type="button" data-target="min" data-delta="-5" aria-label="Diminuir 5 segundos">−</button>
+            <input id="min" type="text" value="4:30" inputmode="decimal" autocomplete="off" enterkeyhint="done" />
+            <button type="button" data-target="min" data-delta="5" aria-label="Aumentar 5 segundos">+</button>
+          </div>
+          <span class="unit">min/km</span>
+        </div>
+        <div class="pace-field">
+          <label for="max">Mais lento</label>
+          <div class="stepper">
+            <button type="button" data-target="max" data-delta="-5" aria-label="Diminuir 5 segundos">−</button>
+            <input id="max" type="text" value="6:00" inputmode="decimal" autocomplete="off" enterkeyhint="done" />
+            <button type="button" data-target="max" data-delta="5" aria-label="Aumentar 5 segundos">+</button>
+          </div>
+          <span class="unit">min/km</span>
+        </div>
+      </div>
 
-  <div class="wheel-wrap">
-    <div class="pointer"></div>
-    <canvas id="wheel" width="840" height="840"></canvas>
-  </div>
+      <div class="interval" role="radiogroup" aria-labelledby="interval-label">
+        <div class="interval-label" id="interval-label">Intervalo entre opções</div>
+        <div class="chips">
+          <input type="radio" name="step" id="s5" value="5"><label for="s5">5s</label>
+          <input type="radio" name="step" id="s10" value="10"><label for="s10">10s</label>
+          <input type="radio" name="step" id="s15" value="15" checked><label for="s15">15s</label>
+          <input type="radio" name="step" id="s30" value="30"><label for="s30">30s</label>
+          <input type="radio" name="step" id="s60" value="60"><label for="s60">1min</label>
+        </div>
+      </div>
 
-  <button id="spin">GIRAR</button>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
 
-  <div class="result" id="result"></div>
+    <section class="stage">
+      <div class="wheel-wrap" id="wheelWrap" aria-label="Roleta de paces. Toque para girar.">
+        <svg class="pointer" viewBox="0 0 34 42" aria-hidden="true">
+          <path d="M17 41 3.2 19A15 15 0 1 1 30.8 19Z" fill="#0b0d12" />
+          <circle cx="17" cy="15" r="5.5" fill="#fff" />
+        </svg>
+        <canvas id="wheel" width="800" height="800"></canvas>
+        <div class="hub" aria-hidden="true"><svg><use href="#runner" /></svg></div>
+      </div>
+    </section>
+
+    <div class="spin-bar"><button class="spin" id="spin" type="button">Girar</button></div>
+
+    <section class="card result" id="result" aria-live="polite">
+      <h2 class="card-title">Pace do treino</h2>
+      <div class="result-top">
+        <div class="result-pace"><span id="resultPace">–</span><small>min/km</small></div>
+      </div>
+      <dl class="equiv" id="equiv"></dl>
+    </section>
+
+    <footer>Bons treinos.</footer>
+  </main>
 
   <script>
     const MAX_SLICES = 40;
-    const COLORS = ["#ff5a36", "#ffb800", "#2ec4b6", "#3a86ff", "#8338ec", "#ff006e", "#06d6a0", "#fb5607"];
+    const C = {
+      ink: "#0b0d12",
+      blue: "#1650ff",
+      blueTint: "#e8eeff",
+      blueInk: "#0d36c4",
+      white: "#ffffff",
+      line: "#e3e6eb",
+    };
 
     const canvas = document.getElementById("wheel");
     const ctx = canvas.getContext("2d");
+    const wheelWrap = document.getElementById("wheelWrap");
     const minInput = document.getElementById("min");
     const maxInput = document.getElementById("max");
-    const stepInput = document.getElementById("step");
+    const stepRadios = [...document.querySelectorAll('input[name="step"]')];
     const spinBtn = document.getElementById("spin");
     const msgEl = document.getElementById("msg");
     const resultEl = document.getElementById("result");
+    const resultPaceEl = document.getElementById("resultPace");
+    const equivEl = document.getElementById("equiv");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let paces = [];
     let rotation = 0; // radians
     let spinning = false;
+    let highlight = -1;
 
-    // "4:30" -> 270 seconds; also accepts "430" or "4.30"
+    const getStep = () => Number(stepRadios.find(r => r.checked)?.value || 15);
+    const setStep = v => { const r = stepRadios.find(r => r.value === String(v)); if (r) r.checked = true; };
+
+    // "4:30" -> 270 seconds; also accepts "430", "4.30" or "4,30"
     function parsePace(str) {
-      const s = str.trim().replace(/[.,]/, ":");
+      const s = String(str).trim().replace(/[.,]/, ":");
       let m, sec;
       if (s.includes(":")) {
         [m, sec] = s.split(":").map(Number);
@@ -201,93 +451,114 @@
     function buildPaces() {
       const a = parsePace(minInput.value);
       const b = parsePace(maxInput.value);
-      let step = Number(stepInput.value);
+      let step = getStep();
       msgEl.textContent = "";
 
       if (a === null || b === null) {
-        msgEl.textContent = "Use o formato mm:ss (ex: 5:15).";
+        msgEl.textContent = "Use o formato mm:ss, por exemplo 5:15.";
         return false;
       }
+      minInput.value = formatPace(a);
+      maxInput.value = formatPace(b);
       const lo = Math.min(a, b);
       const hi = Math.max(a, b);
 
-      let count = Math.floor((hi - lo) / step) + 1;
-      if (count > MAX_SLICES) {
-        // grow step until it fits
+      if (Math.floor((hi - lo) / step) + 1 > MAX_SLICES) {
         const steps = [5, 10, 15, 30, 60, 120];
         step = steps.find(s => Math.floor((hi - lo) / s) + 1 <= MAX_SLICES) || 120;
-        count = Math.floor((hi - lo) / step) + 1;
-        msgEl.textContent = `Muitas opções — intervalo ajustado para ${step >= 60 ? step / 60 + " min" : step + " s"}.`;
+        msgEl.textContent = `Faixa grande: intervalo ajustado para ${step >= 60 ? step / 60 + " min" : step + " s"}.`;
       }
 
       paces = [];
       for (let t = lo; t <= hi; t += step) paces.push(t);
       if (paces[paces.length - 1] !== hi) paces.push(hi);
-      if (paces.length === 1) {
-        msgEl.textContent = "Mínimo e máximo iguais — só há uma opção.";
-      }
+      if (paces.length === 1) msgEl.textContent = "Mínimo e máximo iguais: só há uma opção.";
+
       try {
-        localStorage.setItem("correleta", JSON.stringify({ min: minInput.value, max: maxInput.value, step: stepInput.value }));
+        localStorage.setItem("correleta", JSON.stringify({ min: minInput.value, max: maxInput.value, step: getStep() }));
       } catch (_) {}
       return true;
+    }
+
+    function sliceStyle(i, n) {
+      // alternate blue / white; with an odd count the last slice gets a tint so neighbours never match
+      if (n > 1 && n % 2 === 1 && i === n - 1) return { fill: C.blueTint, text: C.blueInk };
+      return i % 2 === 0 ? { fill: C.blue, text: C.white } : { fill: C.white, text: C.ink };
     }
 
     function draw() {
       const size = canvas.width;
       const cx = size / 2, cy = size / 2;
-      const r = size / 2 - 10;
+      const rim = 14;
+      const r = size / 2 - rim - 4;
       ctx.clearRect(0, 0, size, size);
 
       const n = paces.length || 1;
       const arc = (Math.PI * 2) / n;
 
       for (let i = 0; i < n; i++) {
-        // slice i centered at angle (rotation + i*arc), pointer at -PI/2 (top)
+        // slice i is centred at (rotation + i*arc); pointer sits at -PI/2 (top)
         const start = rotation + i * arc - arc / 2 - Math.PI / 2;
         const end = start + arc;
+        const st = paces.length ? sliceStyle(i, n) : { fill: C.blueTint, text: C.ink };
+        const dim = highlight >= 0 && i !== highlight;
+
+        ctx.save();
+        ctx.globalAlpha = dim ? 0.28 : 1;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, r, start, end);
         ctx.closePath();
-        let color = COLORS[i % COLORS.length];
-        // avoid same color for first/last neighbor
-        if (i === n - 1 && n > 1 && n % COLORS.length === 1) color = COLORS[3];
-        ctx.fillStyle = color;
+        ctx.fillStyle = st.fill;
         ctx.fill();
-        ctx.strokeStyle = "#0f1115";
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        if (n > 1) {
+          ctx.strokeStyle = C.line;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
 
-        if (!paces.length) continue;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(start + arc / 2);
-        ctx.textAlign = "right";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#fff";
-        const fontSize = Math.max(18, Math.min(44, (r * arc) * 0.55));
-        ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
-        ctx.shadowColor = "rgba(0,0,0,.35)";
-        ctx.shadowBlur = 4;
-        ctx.fillText(formatPace(paces[i]), r - 24, 0);
+        if (paces.length) {
+          ctx.translate(cx, cy);
+          ctx.rotate(start + arc / 2);
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = st.text;
+          const fontSize = Math.max(17, Math.min(40, r * arc * 0.5));
+          ctx.font = `800 ${fontSize}px Manrope, system-ui, sans-serif`;
+          ctx.fillText(formatPace(paces[i]), r - 40, 2);
+        }
         ctx.restore();
       }
 
-      // center hub
+      // outer rim
       ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.12, 0, Math.PI * 2);
-      ctx.fillStyle = "#0f1115";
-      ctx.fill();
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "#f2f4f8";
+      ctx.arc(cx, cy, r + rim / 2, 0, Math.PI * 2);
+      ctx.lineWidth = rim;
+      ctx.strokeStyle = C.ink;
       ctx.stroke();
+
+      // tick dots on the rim, one per slice boundary
+      if (n > 1 && n <= 40) {
+        ctx.fillStyle = "rgba(255,255,255,.55)";
+        for (let i = 0; i < n; i++) {
+          const a = rotation + i * arc - arc / 2 - Math.PI / 2;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * (r + rim / 2), cy + Math.sin(a) * (r + rim / 2), 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function hideResult() {
+      resultEl.classList.remove("show");
+      highlight = -1;
     }
 
     function refresh() {
       if (spinning) return;
+      hideResult();
       if (buildPaces()) {
         rotation = 0;
-        resultEl.innerHTML = "";
         spinBtn.disabled = false;
       } else {
         paces = [];
@@ -296,67 +567,88 @@
       draw();
     }
 
+    function showResult(pace) {
+      resultPaceEl.textContent = formatPace(pace);
+      equivEl.innerHTML = [[5, "5 km"], [10, "10 km"], [21.0975, "Meia maratona"], [42.195, "Maratona"]]
+        .map(([km, label]) => `<div><dt>${label}</dt><dd>${formatDuration(pace * km)}</dd></div>`)
+        .join("");
+      resultEl.classList.add("show");
+      requestAnimationFrame(() => resultEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }));
+    }
+
     function spin() {
       if (spinning || !paces.length) return;
       spinning = true;
       spinBtn.disabled = true;
-      resultEl.innerHTML = "";
+      spinBtn.textContent = "Girando…";
+      hideResult();
 
       const n = paces.length;
-      const arc = (Math.PI * 2) / n;
+      const TAU = Math.PI * 2;
+      const arc = TAU / n;
       const winner = Math.floor(Math.random() * n);
-      // small random offset inside the slice so it doesn't always land dead center
       const jitter = (Math.random() - 0.5) * arc * 0.7;
-      // slice "winner" is at top when rotation ≡ -winner*arc (mod 2π)
-      const current = ((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      let target = (-winner * arc + jitter) % (Math.PI * 2);
-      target = (target + Math.PI * 2) % (Math.PI * 2);
+      // slice "winner" is at the top when rotation ≡ -winner*arc (mod 2π)
+      const current = ((rotation % TAU) + TAU) % TAU;
+      const target = (((-winner * arc + jitter) % TAU) + TAU) % TAU;
       let delta = target - current;
-      if (delta < 0) delta += Math.PI * 2;
-      const turns = 5 + Math.floor(Math.random() * 3);
+      if (delta < 0) delta += TAU;
+      const turns = reduceMotion ? 1 : 5 + Math.floor(Math.random() * 3);
       const startRot = rotation;
-      const endRot = rotation + delta + turns * Math.PI * 2;
-      const duration = 4500 + Math.random() * 1000;
+      const endRot = rotation + delta + turns * TAU;
+      const duration = reduceMotion ? 900 : 4200 + Math.random() * 900;
       const t0 = performance.now();
-
       const easeOut = t => 1 - Math.pow(1 - t, 4);
 
       function frame(now) {
         const t = Math.min(1, (now - t0) / duration);
         rotation = startRot + (endRot - startRot) * easeOut(t);
         draw();
-        if (t < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          spinning = false;
-          spinBtn.disabled = false;
-          const pace = paces[winner];
-          const equiv = [[5, "5 km"], [10, "10 km"], [21.0975, "meia"], [42.195, "maratona"]]
-            .map(([km, label]) => `${label} em ${formatDuration(pace * km)}`)
-            .join(" · ");
-          resultEl.innerHTML = `<div class="label">Pace sorteado</div><div class="value">${formatPace(pace)} <small>min/km</small></div><div class="equiv">${equiv}</div>`;
-        }
+        if (t < 1) return requestAnimationFrame(frame);
+        spinning = false;
+        spinBtn.disabled = false;
+        spinBtn.textContent = "Girar de novo";
+        highlight = winner;
+        draw();
+        if (navigator.vibrate) navigator.vibrate(30);
+        showResult(paces[winner]);
       }
       requestAnimationFrame(frame);
+    }
+
+    function nudge(input, delta) {
+      if (spinning) return;
+      const v = parsePace(input.value);
+      if (v === null) return;
+      input.value = formatPace(Math.max(60, Math.min(59 * 60 + 55, v + delta)));
+      refresh();
     }
 
     // restore saved settings
     try {
       const saved = JSON.parse(localStorage.getItem("correleta"));
       if (saved) {
-        minInput.value = saved.min;
-        maxInput.value = saved.max;
-        stepInput.value = saved.step;
+        if (saved.min) minInput.value = saved.min;
+        if (saved.max) maxInput.value = saved.max;
+        if (saved.step) setStep(saved.step);
       }
     } catch (_) {}
 
-    minInput.addEventListener("change", refresh);
-    maxInput.addEventListener("change", refresh);
-    stepInput.addEventListener("change", refresh);
-    [minInput, maxInput].forEach(el => el.addEventListener("keydown", e => { if (e.key === "Enter") el.blur(); }));
+    [minInput, maxInput].forEach(el => {
+      el.addEventListener("change", refresh);
+      el.addEventListener("focus", () => el.select());
+      el.addEventListener("keydown", e => { if (e.key === "Enter") el.blur(); });
+    });
+    stepRadios.forEach(r => r.addEventListener("change", refresh));
+    document.querySelectorAll(".stepper button").forEach(btn =>
+      btn.addEventListener("click", () => nudge(document.getElementById(btn.dataset.target), Number(btn.dataset.delta)))
+    );
     spinBtn.addEventListener("click", spin);
+    wheelWrap.addEventListener("click", spin);
 
     refresh();
+    // redraw once the web font is ready so the wheel labels use it
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
   </script>
 </body>
 </html>
