@@ -107,6 +107,7 @@
       color: var(--accent);
     }
     .result .value small { font-size: 1rem; color: var(--muted); font-weight: 500; }
+    .result .equiv { margin-top: 8px; color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
@@ -179,6 +180,16 @@
       }
       if (!Number.isFinite(m) || !Number.isFinite(sec) || sec < 0 || sec >= 60 || m < 0) return null;
       return m * 60 + sec;
+    }
+
+    function formatDuration(totalSeconds) {
+      totalSeconds = Math.round(totalSeconds);
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const sec = totalSeconds % 60;
+      return h > 0
+        ? `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
+        : `${m}:${String(sec).padStart(2, "0")}`;
     }
 
     function formatPace(total) {
@@ -319,7 +330,11 @@
         } else {
           spinning = false;
           spinBtn.disabled = false;
-          resultEl.innerHTML = `<div class="label">Pace sorteado</div><div class="value">${formatPace(paces[winner])} <small>min/km</small></div>`;
+          const pace = paces[winner];
+          const equiv = [[5, "5 km"], [10, "10 km"], [21.0975, "meia"], [42.195, "maratona"]]
+            .map(([km, label]) => `${label} em ${formatDuration(pace * km)}`)
+            .join(" · ");
+          resultEl.innerHTML = `<div class="label">Pace sorteado</div><div class="value">${formatPace(pace)} <small>min/km</small></div><div class="equiv">${equiv}</div>`;
         }
       }
       requestAnimationFrame(frame);
